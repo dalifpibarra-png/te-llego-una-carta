@@ -5,7 +5,7 @@
 <link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@500&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--f);color:var(--t)}
-canvas,#escena{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+canvas,#escena{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;pointer-events:none;text-align:center;padding:calc(78px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom))}
 #texto{max-width:21em;transition:opacity .4s,transform .4s}#texto.fuera{opacity:0;transform:translateY(10px)}
 h1{font-size:clamp(1.9rem,7.6vw,3.2rem);line-height:1.14;font-weight:var(--peso,700);text-wrap:balance}p{font-size:clamp(1.2rem,4.8vw,1.5rem);line-height:1.4;margin-top:.55em;text-wrap:balance}
@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--t);outline-offset:3px}[hidden]{disp
 /* ===== LO EDITABLE ===== */
 const D={inicio:["Ismael:","Te llegó una carta. Con unos años de retraso."],
  carta:["Quedaste aceptado","en la cuadrilla que va a construir el castillo."],
- obra:[["Primero los muros.","Sin prisa, que tienen que aguantar."],["Luego las torres.","Si te sobra una pieza, algo hiciste mal."],["Después la más alta.","Desde ahí se ve todo."],["Los techos.","Con la punta para arriba, por favor."],["Y que haya luz en las ventanas.","Ya hay alguien en casa."]],
+ obra:[["Primero los muros.","Sin prisa, que tienen que aguantar."],["Luego las torres.","Si te sobra una pieza, algo hiciste mal."],["Después la más alta.","Desde ahí se ve todo."],["Los techos.","Con la punta para arriba, por favor."],["Y que haya luz en las ventanas.","Ya hay alguien en casa. Ahora toca el cielo."]],
  botones:["Abrir la carta","Poner la primera pieza","Subir las torres","Falta la más alta","Poner los techos","Encender las ventanas","¿Y ahora?"],
  final:["Este fue el ensayo.","El de verdad ya viene en camino: se me atrasó el pedido y te llega este fin de semana.","Feliz Navidad, hermano. Dalí"]};
 /* base común: textos, botón, cajita de música hecha aquí mismo */
@@ -56,11 +56,25 @@ function planea(){semilla=7;piezas=[];TORRES.forEach(([x,w,h,e,th],k)=>{const y0
   for(let f=0;f<th;f++){const m=(w+1)*(1-f/th);piezas.push({x:x+w/2-m/2,y:h+.9+f,w:Math.max(.5,m),e:3,c:TE[f%3],r:az(),k,techo:1})}});
  piezas.sort((a,b)=>a.e-b.e||a.k-b.k||a.y-b.y);const n={};piezas.forEach(p=>{n[p.e]=(n[p.e]||0)+1;p.i=n[p.e]});piezas.forEach(p=>{p.d=p.i/n[p.e]*1.7;p.t=-1})}
 const VENT=[[-11,8],[-11,4],[10,9],[10,4],[-4.5,10],[4.5,8],[0,17],[0,13],[0,9]];
-function medir(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);U=Math.min((W-20)/29,H*.52/30);ox=W/2-U*.0;oy=H*.84;est=[...Array(90)].map(()=>[R(0,W),R(0,H*.7),R(.5,1.7),R(0,6)]);nieve=[...Array(calma?18:46)].map(()=>[R(0,W),R(0,H),R(1,2.6),R(0,6)])}
+function medir(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);U=Math.min((W-20)/29,H*.455/30);ox=W/2-U*.0;oy=H*.84;est=[...Array(90)].map(()=>[R(0,W),R(0,H*.7),R(.5,1.7),R(0,6)]);nieve=[...Array(calma?18:46)].map(()=>[R(0,W),R(0,H),R(1,2.6),R(0,6)])}
 function pieza(p){if(p.t<0)return;const u=lim(p.t/.5),ca=(1-u*u)*-H*.55,bote=p.t>.5&&p.t<.68?-Math.sin((p.t-.5)/.18*Math.PI)*U*.25:0,x=ox+p.x*U,y=oy-(p.y+1)*U+ca+bote,w=p.w*U,h=U;
  g.globalAlpha=lim(p.t*5);g.fillStyle=p.c;
  if(!p.techo||p.w>1.2){const n=Math.max(1,Math.round(p.w));for(let i=0;i<n;i++)g.fillRect(x+w*(i+.5)/n-U*.27,y-U*.2,U*.54,U*.22)}
  g.fillRect(x,y,w,h);g.fillStyle="#ffffff30";g.fillRect(x,y,w,h*.16);g.fillStyle="#0b102440";g.fillRect(x,y+h*.84,w,h*.16);g.fillRect(x+w-Math.max(1,U*.09),y,Math.max(1,U*.09),h);g.globalAlpha=1}
+let chis=[];const COL=["#ffd36b","#ff7a6b","#8fe0d0","#c9b2ff"];
+function cohete(x,y){const c=COL[R(0,4)|0];chis.push({x,y:oy-U*4,ty:y,c,s:1});tin([72,76,79,81,84][R(0,5)|0],.14)}
+function truena(x,y,c){for(let i=0;i<(calma?16:44);i++){const a=i/44*6.283*(calma?2.75:1),v=R(.6,1)*Math.min(W,700)*.46;chis.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,t:0})}}
+cv.onpointerdown=e=>{if(paso<6)return;let i=VZ.findIndex(v=>v&&Math.hypot(v[0]-e.clientX,v[1]-e.clientY)<Math.max(22,U*1.6));if(i>=0){apag[i]=!apag[i];tin(apag[i]?60:67,.15)}else cohete(e.clientX,Math.min(e.clientY,oy-U*8))};
+const VZ=[],apag=[];
+/* la lechuza trae el pedido atrasado */
+let buho=0;function lechuza(dt){if(paso!==8)return;buho+=dt/(calma?16:9);if(buho>1.25)buho=0;const u=buho,L=Math.min(U*2.5,38),x=-L*3+(W+L*6)*u,y=oy-U*22.5+Math.sin(u*7)*U*1.6,al=Math.sin(T*7*V);g.save();g.translate(x,y);g.rotate(Math.sin(u*7+1)*.08);
+ // paquete colgando
+ const os=Math.sin(T*2)*.09;g.save();g.rotate(os);g.strokeStyle="#e9d9b0";g.lineWidth=1.5;g.beginPath();g.moveTo(-L*.2,L*.6);g.lineTo(-L*.62,L*1.35);g.moveTo(L*.2,L*.6);g.lineTo(L*.62,L*1.35);g.stroke();g.fillStyle="#c4483a";for(const k of[-.5,0,.5])g.fillRect(L*k-L*.15,L*1.2,L*.3,L*.17);g.fillRect(-L*.8,L*1.35,L*1.6,L*.82);g.fillStyle="#ffffff2e";g.fillRect(-L*.8,L*1.35,L*1.6,L*.12);g.fillStyle="#ffdf8e";g.fillRect(-L*.1,L*1.35,L*.2,L*.82);g.restore();
+ for(const s of[-1,1]){g.save();g.scale(s,1);g.rotate(-al*.55);g.fillStyle="#d9c6a0";g.beginPath();g.moveTo(L*.25,-L*.15);g.bezierCurveTo(L*.9,-L*.85,L*1.7,-L*.7,L*2.1,-L*.1);g.lineTo(L*1.75,L*.02);g.lineTo(L*1.6,L*.22);g.lineTo(L*1.25,L*.15);g.lineTo(L*1.05,L*.36);g.lineTo(L*.7,L*.25);g.lineTo(L*.3,L*.4);g.fill();g.strokeStyle="#a98f62";g.lineWidth=1.4;for(const k of[.8,1.15,1.5]){g.beginPath();g.moveTo(L*k*.8,-L*.3);g.lineTo(L*k,L*.14);g.stroke()}g.restore()}
+ g.fillStyle="#fbf3df";g.beginPath();g.ellipse(0,L*.12,L*.46,L*.68,0,0,7);g.fill();g.fillStyle="#c9b283";for(let i=0;i<6;i++){g.beginPath();g.ellipse((i%3-1)*L*.2,L*(.3+(i/3|0)*.2),L*.05,L*.035,0,0,7);g.fill()}
+ g.fillStyle="#efe2c2";g.beginPath();g.ellipse(0,-L*.5,L*.5,L*.44,0,0,7);g.fill();g.fillStyle="#fffaf0";for(const s of[-1,1]){g.beginPath();g.ellipse(s*L*.19,-L*.48,L*.23,L*.27,0,0,7);g.fill()}
+ for(const s of[-1,1]){g.fillStyle="#f0b13a";g.beginPath();g.arc(s*L*.19,-L*.5,L*.13,0,7);g.fill();g.fillStyle="#1a1a22";g.beginPath();g.arc(s*L*.19+L*.02,-L*.49,L*.075,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(s*L*.19+L*.045,-L*.53,L*.025,0,7);g.fill()}
+ g.fillStyle="#d98a2b";g.beginPath();g.moveTo(-L*.06,-L*.42);g.lineTo(L*.06,-L*.42);g.lineTo(0,-L*.26);g.fill();g.restore()}
 function cuadro(ms){const dt=Math.min(.05,(ms-ant)/1000||0);ant=ms;T+=dt;luz+=(luzM-luz)*Math.min(1,dt*1.5);
  let k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,"#10172c");k.addColorStop(.55,"#2a3560");k.addColorStop(.85,"#6a5a78");g.fillStyle=k;g.fillRect(0,0,W,H);
  est.forEach(e=>{g.globalAlpha=.45+.4*Math.sin(T*1.2*V+e[3]);g.fillStyle="#fff6dc";g.beginPath();g.arc(e[0],e[1],e[2],0,7);g.fill()});g.globalAlpha=1;
@@ -71,11 +85,12 @@ function cuadro(ms){const dt=Math.min(.05,(ms-ant)/1000||0);ant=ms;T+=dt;luz+=(l
  // atrás la torre grande, delante el muro
  [5,3,4,1,2,0].forEach(n=>piezas.forEach(p=>p.k===n&&pieza(p)));
  if(act>=0&&piezas[60].t>.4){g.fillStyle="#3b2413";const a=U*2.1;g.beginPath();g.moveTo(ox-a,oy);g.lineTo(ox-a,oy-U*2.6);g.arc(ox,oy-U*2.6,a,Math.PI,0);g.lineTo(ox+a,oy);g.fill();if(luz>.02){g.globalAlpha=luz;g.fillStyle="#f0a63c";g.beginPath();g.moveTo(ox-a*.75,oy);g.lineTo(ox-a*.75,oy-U*2.5);g.arc(ox,oy-U*2.5,a*.75,Math.PI,0);g.lineTo(ox+a*.75,oy);g.fill();g.globalAlpha=1}}
- VENT.forEach(([x,y],i)=>{const e=(x===0)?2:1;if(act<e+(act===e&&piezas.some(p=>p.e===e&&p.t<.5)?1:0))return;const X=ox+(x+(x===0?.5:0))*U+(x===10?U*.5:x===-11?U*.5:x===-4.5?U*.5:x===4.5?U*.5:0),Y=oy-y*U,w=U*.62,l=lim(luz*9-i*.9);
+ VENT.forEach(([x,y],i)=>{const e=(x===0)?2:1;if(act<e+(act===e&&piezas.some(p=>p.e===e&&p.t<.5)?1:0))return;const X=ox+(x+(x===0?.5:0))*U+(x===10?U*.5:x===-11?U*.5:x===-4.5?U*.5:x===4.5?U*.5:0),Y=oy-y*U,w=U*.62,l=apag[i]?0:lim(luz*9-i*.9);VZ[i]=[X,Y];
   const f=(c,s)=>{g.fillStyle=c;g.beginPath();g.moveTo(X-w*s,Y+U*.9*s);g.lineTo(X-w*s,Y-U*.4);g.arc(X,Y-U*.4,w*s,Math.PI,0);g.lineTo(X+w*s,Y+U*.9*s);g.fill()};f("#2b2a35",1);
   if(l>0){g.globalAlpha=l*(.88+.12*Math.sin(T*5*V+i*2));f("#ffcf69",.86);const q=g.createRadialGradient(X,Y,1,X,Y,U*3);q.addColorStop(0,"#ffcf6966");q.addColorStop(1,"#ffcf6900");g.fillStyle=q;g.fillRect(X-U*3,Y-U*3,U*6,U*6);g.globalAlpha=1}});
  g.fillStyle="#fff";nieve.forEach(n=>{n[1]+=n[2]*13*dt*V;n[0]+=Math.sin(T*.7+n[3])*8*dt*V;if(n[1]>H){n[1]=-5;n[0]=R(0,W)}g.globalAlpha=.65;g.beginPath();g.arc(n[0],n[1],n[2],0,7);g.fill()});g.globalAlpha=1;
- if(paso<2)sobre();requestAnimationFrame(cuadro)}
+ chis=chis.filter(c=>c.s?true:(c.t+=dt)<1.5);const nuevos=[];chis.forEach(c=>{if(c.s===1){c.y-=H*.75*dt;g.fillStyle=c.c;g.beginPath();g.arc(c.x,c.y,2.6,0,7);g.fill();if(c.y<=c.ty){c.s=2;nuevos.push(c)}}else if(!c.s){c.vx*=1-dt*1.7;c.vy=c.vy*(1-dt*1.7)+45*dt;const px=c.x,py=c.y;c.x+=c.vx*dt;c.y+=c.vy*dt;g.globalAlpha=lim(1.5-c.t);g.strokeStyle=c.c;g.lineWidth=2.8;g.lineCap="round";g.beginPath();g.moveTo(px-c.vx*.09,py-c.vy*.09);g.lineTo(c.x,c.y);g.stroke();g.globalAlpha=1}});chis=chis.filter(c=>c.s!==2);nuevos.forEach(c=>truena(c.x,c.y,c.c));
+ lechuza(dt);if(paso<2)sobre();requestAnimationFrame(cuadro)}
 let ab=0;function sobre(){ab+=((paso?1:0)-ab)*.05;const w=Math.min(W*.68,H*.42,340),h=w*.64,x=W/2,y=H*.6+Math.sin(T*1.1*V)*6;g.save();g.translate(x,y);g.rotate(-.045);
  g.fillStyle="#b99b63";g.fillRect(-w/2,-h/2,w,h);
  if(ab>.02){const s=ab*h*.62;g.fillStyle="#fbf1d8";g.fillRect(-w*.44,-h*.42-s,w*.88,h*.86);g.fillStyle="#6b5230";for(let i=0;i<4;i++)g.fillRect(-w*.34,-h*.3-s+i*h*.11,w*[.68,.6,.66,.4][i],2)}
@@ -83,11 +98,11 @@ let ab=0;function sobre(){ab+=((paso?1:0)-ab)*.05;const w=Math.min(W*.68,H*.42,3
  const f=1-ab*2;if(f>0){g.fillStyle="#f1dfb1";g.beginPath();g.moveTo(-w/2,-h/2);g.lineTo(0,-h/2+h*.62*f);g.lineTo(w/2,-h/2);g.fill();g.stroke()}
  g.globalAlpha=lim(1-ab*1.6);g.fillStyle="#8e2020";g.beginPath();for(let i=0;i<=24;i++){const a=i/24*6.283,r=w*.085*(1+.07*Math.sin(i*2.7));g.lineTo(Math.cos(a)*r,h*.1+Math.sin(a)*r)}g.fill();g.fillStyle="#f3cf9b";g.fillRect(-w*.045,h*.075,w*.09,w*.045);g.fillRect(-w*.034,h*.075-w*.016,w*.024,w*.018);g.fillRect(w*.01,h*.075-w*.016,w*.024,w*.018);g.restore();g.globalAlpha=1}
 $("accion").onclick=()=>{if(ocupado)return;audio();
- if(paso===8){paso=0;ab=0;luzM=0;planea();piezas.forEach(p=>p.esp=undefined);di(D.inicio);boton(D.botones[0]);return}
+ if(paso===8){paso=0;ab=0;apag.length=0;luzM=0;planea();piezas.forEach(p=>p.esp=undefined);di(D.inicio);boton(D.botones[0]);return}
  paso++;tin(60+[0,4,7,9,12,14,16,19,24][paso]);
  if(paso===1){di(D.carta);boton(D.botones[1])}
- else if(paso<=6){const i=paso-2;di(D.obra[i]);if(i===4)luzM=1;ocupado=true;boton("");setTimeout(()=>{ocupado=false;boton(D.botones[paso])},i===4?1800:2300)}
- else{paso=8;di(D.final,true);boton("Construirlo otra vez")}};
+ else if(paso<=6){const i=paso-2;di(D.obra[i]);if(i===4){luzM=1;setTimeout(()=>cohete(W*.24,H*.36),1300);setTimeout(()=>cohete(W*.62,H*.31),1800)}ocupado=true;boton("");setTimeout(()=>{ocupado=false;boton(D.botones[paso])},i===4?1800:2300)}
+ else{paso=8;buho=0;di(D.final,true);boton("Construirlo otra vez")}};
 addEventListener("resize",medir);planea();medir();di(D.inicio);boton(D.botones[0]);requestAnimationFrame(cuadro);
 </script>
 </body></html>
