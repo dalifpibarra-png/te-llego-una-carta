@@ -63,13 +63,18 @@ function voces(t0,mete){const k=PZ[pz];let fin=0;k.v.forEach(([m,v,d,a])=>{let b
 function nota(n,t,v,d,at=.006){const f=440*Math.pow(2,(n-69)/12);[[1,1,d],[2,.2,d*.6],[4,.08,d*.25]].forEach(([k,a,l])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*k;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v*a,t+at);q.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(q).connect(mus);o.start(t);o.stop(t+l+.02)})}
 function arma(t0){finC=voces(t0,c=>cola.push(c));cola.sort((a,b)=>a[1]-b[1])}
 function cambia(p){if(pz===p)return;pz=p;if(ac){cola=[];finC=ac.currentTime+.9}}
-function audio(conCanto=true){if(ac)return;try{ac=new(window.AudioContext||webkitAudioContext)();vol=ac.createGain();vol.gain.value=.5;vol.connect(ac.destination);mus=ac.createGain();mus.gain.value=.9;mus.connect(vol);
+/* que suene aunque el iPhone esté en modo silencio, y que vuelva si el sistema lo pausa */
+function despierta(){try{if(navigator.audioSession)navigator.audioSession.type="playback";else if(/iP(hone|ad|od)/.test(navigator.userAgent)){const n=8000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),t=(p,s)=>[...s].forEach((c,i)=>b[p+i]=c.charCodeAt(0));t(0,"RIFF");v.setUint32(4,36+n,true);t(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,"data");v.setUint32(40,n,true);const a=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));a.loop=true;a.play().catch(()=>{});window.mudo=a}}catch(e){}
+ if(ac.state!=="running")ac.resume();for(const e of["pointerup","touchend","click"])addEventListener(e,()=>{if(ac&&ac.state!=="running"&&!document.hidden)ac.resume()},true)}
+
+let VOL=1.5;
+function audio(conCanto=true){if(ac)return;try{ac=new(window.AudioContext||webkitAudioContext)();despierta();VOL=conCanto?1.5:.6;vol=ac.createGain();vol.gain.value=VOL;vol.connect(ac.destination);mus=ac.createGain();mus.gain.value=.9;mus.connect(vol);
  const e=ac.createDelay(1),q=ac.createGain();e.delayTime.value=.27;q.gain.value=.24;mus.connect(e);e.connect(q);q.connect(e);q.connect(vol);
  if(conCanto){finC=ac.currentTime+.8;setInterval(()=>{if(ac.currentTime>finC-.5)arma(Math.max(finC,ac.currentTime+.1));while(cola.length&&cola[0][1]<ac.currentTime+.5){const c=cola.shift();if(c[1]>ac.currentTime-.05)nota(...c)}},120)}
  $("sonido").hidden=false}catch(e){ac=null}}
 const tin=(n,v=.2)=>ac&&nota(n,ac.currentTime+.01,v,1.6);
 let alCallar=()=>{};
-$("sonido").onclick=()=>{suena=!suena;if(vol)vol.gain.value=suena?.5:0;alCallar(suena);$("sonido").textContent=suena?"Quitar música":"Poner música";$("sonido").setAttribute("aria-pressed",suena)};
+$("sonido").onclick=()=>{suena=!suena;if(vol)vol.gain.value=suena?VOL:0;alCallar(suena);$("sonido").textContent=suena?"Quitar música":"Poner música";$("sonido").setAttribute("aria-pressed",suena)};
 document.addEventListener("visibilitychange",()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 
 pz="magia";
